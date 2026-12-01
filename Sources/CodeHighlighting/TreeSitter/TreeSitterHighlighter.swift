@@ -824,6 +824,20 @@ public final class TreeSitterHighlighter: CodeHighlighter {
     ///   main-actor-isolated). Only `.foregroundColor` is touched, never `.font`.
     @MainActor
     public func highlight(_ storage: NSTextStorage, in editedRange: NSRange) {
+        highlight(storage, inRanges: [editedRange])
+    }
+
+    /// Parses the buffer once and recolours the lines that intersect each of `ranges`, so
+    /// several excerpts of one file cost one parse.
+    @MainActor
+    public func highlight(_ storage: NSTextStorage, inRanges ranges: [NSRange]) {
+        guard !ranges.isEmpty, let tree = parser.parse(storage.string) else { return }
+        for range in ranges { paint(storage, in: range, tree: tree) }
+    }
+
+    /// Recolours the lines that intersect `editedRange` from an already parsed `tree`.
+    @MainActor
+    private func paint(_ storage: NSTextStorage, in editedRange: NSRange, tree: MutableTree) {
         let full = NSRange(location: 0, length: storage.length)
         let ns = storage.string as NSString
         let range =
@@ -831,8 +845,6 @@ public final class TreeSitterHighlighter: CodeHighlighter {
             ? full
             : ns.lineRange(for: NSRange(location: min(editedRange.location, ns.length), length: 0))
                 .union(ns.lineRange(for: NSRange(location: min(NSMaxRange(editedRange), ns.length), length: 0)))
-
-        guard let tree = parser.parse(storage.string) else { return }
 
         var base = 0
         var hits = Self.collectHits(

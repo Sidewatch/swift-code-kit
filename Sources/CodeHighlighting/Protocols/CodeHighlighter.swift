@@ -27,4 +27,18 @@ public protocol CodeHighlighter: AnyObject {
     /// `ProjectSymbolIndex` calls from its background scan queue by design.
     @MainActor
     func highlight(_ storage: NSTextStorage, in editedRange: NSRange)
+
+    /// Applies highlighting to `storage` over each of `ranges` (ascending, not overlapping), each
+    /// coloured as it reads in the whole storage. The default highlights each range in turn; a
+    /// highlighter that parses the whole storage per call parses it once here.
+    @MainActor
+    func highlight(_ storage: NSTextStorage, inRanges ranges: [NSRange])
+}
+
+extension CodeHighlighter {
+    /// Highlights each range in turn.
+    @MainActor
+    public func highlight(_ storage: NSTextStorage, inRanges ranges: [NSRange]) {
+        for range in ranges { highlight(storage, in: range) }
+    }
 }

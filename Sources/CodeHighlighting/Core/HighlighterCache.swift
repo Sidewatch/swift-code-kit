@@ -57,6 +57,20 @@ public final class HighlighterCache {
         return h
     }
 
+    /// A highlighting session for `language` (a tree parsed once, off the main thread with
+    /// ``HighlightSession/warmUp(text:completion:)``, and kept), for a host that colours one text
+    /// many times; nil where the language has no grammar, and while its grammar is still compiling:
+    /// that compile starts in the background, as ``highlighter(for:)`` starts it, and
+    /// ``onGrammarReady`` says when to ask again. Never blocks on a compile. Sessions hold their
+    /// text's tree, so each is the caller's own, never cached here.
+    public func session(for language: Language) -> HighlightSession? {
+        guard TreeSitterHighlighter.isGrammarReady(language) else {
+            _ = highlighter(for: language)
+            return nil
+        }
+        return HighlightSession(language: language)
+    }
+
     /// The regex highlighter compiled from a custom language definition.
     public func highlighter(for definition: CustomLanguageDefinition) -> CodeHighlighter {
         if let entry = custom[definition.name], entry.definition == definition { return entry.highlighter }

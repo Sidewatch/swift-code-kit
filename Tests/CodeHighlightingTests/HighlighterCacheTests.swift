@@ -44,6 +44,23 @@ final class HighlighterCacheTests: XCTestCase {
         XCTAssertTrue(cache.highlighter(for: language) === settled, "once ready, the highlighter is cached")
     }
 
+    /// A session is offered only once its grammar is ready: asking for a cold one starts the
+    /// compile in the background and answers nil, never waiting; a language with no grammar has none.
+    func testASessionIsNeverWaitedOnAndExistsOnlyWithAGrammar() throws {
+        let language = CodeLanguage.Language.lua
+        try XCTSkipUnless(TreeSitterHighlighter.grammarBuilders[language] != nil)
+        TreeSitterHighlighter.forgetGrammarForTesting(language)
+        let cache = HighlighterCache(colors: DefaultTokenColors())
+        let ready = expectation(description: "grammar ready")
+        cache.onGrammarReady = { _ in ready.fulfill() }
+
+        XCTAssertNil(cache.session(for: language), "a cold grammar is not compiled on the caller's thread")
+        wait(for: [ready], timeout: 10)
+        XCTAssertNotNil(cache.session(for: language), "once ready, a session")
+        XCTAssertFalse(cache.session(for: language) === cache.session(for: language), "each caller's own")
+        XCTAssertNil(cache.session(for: .plainText), "no grammar, no session")
+    }
+
     func testOneCustomDefinitionSharesAHighlighterAndAChangedOneDoesNot() {
         let cache = HighlighterCache(colors: DefaultTokenColors())
         let def = CustomLanguageDefinition(name: "DSL", extensions: ["dsl"], keywords: ["begin"])

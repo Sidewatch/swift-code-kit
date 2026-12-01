@@ -107,6 +107,11 @@ highlighter.highlight(textView.textStorage!, in: editedRange)   // main thread
 let session = HighlightSession(language: language)
 session?.highlight(in: storage, text: storage.string, clip: viewportRange)
 TreeSitterHighlighter.onRequestedGrammarReady = { language in /* highlight the viewport again */ }
+
+// An excerpt (a search hit and its lines), coloured as it reads in the whole file: a PHP slice far below its `<?php`
+// too. Stateless with a bounded parse, or from a session parsed once off the main thread.
+let lines = highlighter.highlightedLines(of: text, in: [289...309], attributes: plain)
+session?.warmUp(text: text) { _ = session?.highlightedLines(of: text, in: [289...309], attributes: plain) }
 ```
 
 Each module's full guide is `Docs/Modules/<Module>.md`.

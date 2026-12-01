@@ -113,6 +113,32 @@ TreeSitterHighlighter.onRequestedGrammarReady = { language in /* re-highlight wh
 if !TreeSitterHighlighter.requestGrammar(.swift) { /* show it plain for now */ }
 ```
 
+### Excerpts: a few lines of a file, coloured as they read in it
+
+A slice of a file highlighted on its own loses what came before it: tree-sitter-php reads a slice without the file's
+`<?php` as inline HTML and colours nothing, and a slice that starts inside a block comment or a `<script>` reads wrongly
+in any language. For a search hit and the lines around it, ask for the lines and pass the whole file:
+
+```swift
+// Lines are 0-based closed ranges, ascending; each comes back as its lines, terminators dropped.
+let plain: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: colors.foreground]
+
+// Stateless, any tier: one parse for all the ranges, reading at most `contextLimit` UTF-16 units before a range
+// (256 KB by default); ranges far apart are parsed apart, so a parse never reads more than twice that plus its range.
+let lines = cache.highlighter(for: language).highlightedLines(of: text, in: [289...309], attributes: plain)
+
+// Stepping through one file's excerpts: parse it once, off the main thread, then each call is only the query.
+// `session(for:)` never waits on a compile: nil while the grammar compiles (or where there is none).
+if let session = cache.session(for: language) {
+    session.warmUp(text: text) {                                  // parses in the background; called on main
+        let lines = session.highlightedLines(of: text, in: [289...309], attributes: plain)
+    }
+}
+```
+
+`highlight(_:inRanges:)` (every `CodeHighlighter`) colours several ranges of one storage; tree-sitter parses once for all
+of them.
+
 An HTML document's template tags (`<# #>`, `{{ }}`, WordPress's `wp.template`) are found once per edit, in the session's
 own copy of the text, and a document with no `<#` or `{{` is never searched: every pass used to search the whole text
 through its storage (5.5 s a pass at 16 MB).
