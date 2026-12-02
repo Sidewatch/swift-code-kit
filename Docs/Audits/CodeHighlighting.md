@@ -121,3 +121,9 @@ map was missing `Rules/`, `Models/`, `Extensions/`, `SymbolKind`, `OutlineNode`,
   on the thread that must never wait); a host's harness holds its promise to it (Sidewatch's first-use check), and its
   own test catches the count not being kept. 866 tests.
 - 13 Nov 2026 — review. Fixed: `YAMLStructure.keyName` converted a key from depth 0, so mappings nested as KEYS escaped `StructureDepth.limit` (a stack overflow; `testMappingsNestedAsKeysCountAgainstTheSameLimit` crashes on the code before). `MarkupOutline` copied the open-element stack for every tag and `SymbolOwners.owners` asked every symbol for each member's owner; both ask less, behaviour unchanged, not timed. Left open, each wanting a measurement: injections transcode the whole host document per pass (`combinedParse`), `EmbeddedMarkupHighlighter.highlight` is O(document) per call, `SyntaxHighlighter.fixedText` copies the document for a paint of 16,384 characters, `noteEdit` scans from offset 0; and two correctness items: `CodeIndenter` numbers lines two ways (a lone CR or U+2028), an empty string or comment match switches its rule off for the paint.
+- 2 Dec 2026 — ignore files by git's own pattern rules (`man gitignore`, PATTERN FORMAT, git 2.56). Fixed: a `#`
+  anywhere opened a comment, so `foo#bar` and the escaped `\#name` painted as comments; a comment is now a line whose
+  first glyph is `#` (`exactLineComment`). Added: the anchoring leading `/` and folder-only trailing `/` beside `!`,
+  POSIX classes inside a range (`[[:digit:]]`), backslash escapes as literals. `GitignoreRulesTests` (5 tests); mutants
+  caught: a comment anywhere, no trailing slash, no anchoring slash, no escapes, no POSIX classes, no negation, no
+  `.distignore`. No reference highlighter covers ignore files, so `highlight-accuracy` cannot check them.

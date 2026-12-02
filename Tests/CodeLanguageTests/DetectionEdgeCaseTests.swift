@@ -153,6 +153,8 @@ final class DetectionEdgeCaseTests: XCTestCase {
             (".gitignore", .gitignore), (".gitattributes", .gitattributes),
             (".gitconfig", .gitconfig), (".gitmodules", .gitconfig),
             (".dockerignore", .gitignore), (".npmignore", .gitignore),
+            (".distignore", .gitignore), (".stylelintignore", .gitignore), (".vscodeignore", .gitignore),
+            (".helmignore", .gitignore), (".slugignore", .gitignore), (".cfignore", .gitignore), (".ebignore", .gitignore),
             (".editorconfig", .editorconfig), (".htaccess", .apacheconf),
             (".prettierrc", .json), (".eslintrc.json", .jsonc),
             (".clang-format", .yaml), (".clang-tidy", .yaml),

@@ -48,3 +48,6 @@ languages' fences; Zig, Python, Cairo, Prisma, Q#, Gleam and CUE correctly carry
   `.gdnlib`, `.gdns`, `export_presets.cfg`, `override.cfg`) added; any other `.cfg` stays INI. The "GENERATED — edit
   the generator" headers on `Language.swift` and `Language+Metadata.swift` were removed: no generator exists in any
   repository, and every language has been added by hand.
+- 2 Dec 2026 — files written in .gitignore's pattern syntax detect as Git Ignore: `.distignore` (WP-CLI's
+  dist-archive), `.stylelintignore`, `.vscodeignore`, `.helmignore`, `.slugignore`, `.cfignore`, `.ebignore`
+  (`DetectionEdgeCaseTests`).

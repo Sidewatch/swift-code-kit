@@ -63,6 +63,9 @@ extension RuleTables {
         // A Pug, Haml or Slim comment marker opens a comment only at a line's start: `</em>` or a URL's
         // `//` in the text is not one. Their tables paint the indented block below a marker.
         .pug: ("^[ \\t]*//.*$", .comment), .haml: ("^[ \\t]*-#.*$", .comment), .slim: ("^[ \\t]*/.*$", .comment),
+        // An ignore file's comment is a line whose FIRST glyph is `#` (git trims nothing before it): `foo#bar` is a
+        // pattern, and so is `\#name`.
+        .gitignore: ("^#.*$", .comment),
         // A properties comment is a whole line from its first glyph: `key\#x=1` holds an escaped `#`.
         .properties: ("^[ \\t]*[#!].*$", .comment),
         // In LaTeX `\%` is a percent sign; a `%` after an even run of backslashes (`\\%`) opens a comment.

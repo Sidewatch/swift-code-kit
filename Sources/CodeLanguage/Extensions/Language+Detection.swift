@@ -643,6 +643,16 @@ public extension Language {
         ".env.test": .dotenv,
         ".envrc": .bash,
         ".eslintignore": .gitignore,
+        // Files written in .gitignore's pattern syntax: WP-CLI's `dist-archive` (and WordPress build scripts)
+        // read `.distignore`; Stylelint, the VS Code packager, Helm, Heroku, Cloud Foundry and Elastic Beanstalk
+        // each name their own.
+        ".distignore": .gitignore,
+        ".stylelintignore": .gitignore,
+        ".vscodeignore": .gitignore,
+        ".helmignore": .gitignore,
+        ".slugignore": .gitignore,
+        ".cfignore": .gitignore,
+        ".ebignore": .gitignore,
         ".eslintrc.json": .jsonc,
         ".exrc": .vimscript,
         ".flaskenv": .dotenv,
