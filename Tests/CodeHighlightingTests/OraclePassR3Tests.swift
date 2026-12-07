@@ -354,6 +354,28 @@ final class OraclePassR3Tests: XCTestCase {
         XCTAssertNotEqual(php.role("variable"), "plain")
     }
 
+    /// PHP inside a quoted HTML attribute keeps its own colours. The HTML parse joins the text either side of the
+    /// `<?php ?>` into one attribute value, whose string colour spanned the PHP between and painted it over.
+    func testPHPInsideAnHTMLAttributeKeepsItsColours() throws {
+        let php = try paintFull(
+            "<?php $a = 1; ?>\n<li class=\"<?php echo esc_attr( $classes ); ?>\" id=\"x\"><?php echo esc_html( $t ); ?></li>\n", .php,
+            grammars: [
+                .php: TestGrammar(
+                    highlights: ["tree-sitter-php/queries/highlights.scm"], injections: ["tree-sitter-php/queries/injections.scm"],
+                    extraInjections: "\n((text) @injection.content (#set! injection.language \"html\"))\n"),
+                .html: TestGrammar(
+                    highlights: ["tree-sitter-html/queries/highlights.scm"], injections: ["tree-sitter-html/queries/injections.scm"]),
+            ])
+        // Inside the attribute: PHP's colours, the same as between the tags.
+        XCTAssertEqual(php.role("esc_attr"), php.role("esc_html"))
+        XCTAssertEqual(php.role("$classes"), php.role("$t"))
+        XCTAssertEqual(php.role("echo", 1), php.role("echo", 2))
+        XCTAssertNotEqual(php.role("esc_attr"), "string")
+        // The HTML around it is still HTML: the quotes and a plain value are strings.
+        XCTAssertEqual(php.role("\"<?php"), "string")
+        XCTAssertEqual(php.role("\"x\""), "string")
+    }
+
     // MARK: - Regex tables
 
     /// A Git config boolean or number is the whole value: words inside a command line, a revision or a URL are not.

@@ -794,6 +794,26 @@ extension TreeSitterHighlighterTests {
         XCTAssertEqual(TreeSitterHighlighter.mergeAscending([]), [])
     }
 
+    /// A combined injection's hits stay inside its ranges: one within a range is kept, one spanning a gap (an
+    /// attribute value around `<?php ?>`) is split at the gap, one wholly in a gap is dropped. `offset` places the
+    /// source-coordinate ranges among the storage-coordinate hits.
+    func testClippingInjectionHitsToTheirRanges() {
+        let ranges = [NSRange(location: 0, length: 10), NSRange(location: 20, length: 10)]
+        let hits: [TreeSitterHighlighter.Hit] = [
+            (NSRange(location: 102, length: 3), 1, .red),  // inside the first range
+            (NSRange(location: 105, length: 20), 2, .green),  // across the gap 10..<20
+            (NSRange(location: 112, length: 5), 3, .blue),  // wholly in the gap
+        ]
+        let clipped = TreeSitterHighlighter.clipping(hits, to: ranges, offset: 100)
+        XCTAssertEqual(
+            clipped.map(\.range),
+            [
+                NSRange(location: 102, length: 3), NSRange(location: 105, length: 5), NSRange(location: 120, length: 5),
+            ])
+        XCTAssertEqual(clipped.map(\.pattern), [1, 2, 2])
+        XCTAssertTrue(TreeSitterHighlighter.clipping(hits, to: [], offset: 100).isEmpty)
+    }
+
     /// tree-sitter-php v0.25.0 (fix for tree-sitter-php#303, filed from Sidewatch): a group `use`
     /// with a leading backslash parses; before it, the whole statement was an ERROR node.
     func testPHPGroupUseWithALeadingBackslashParses() {

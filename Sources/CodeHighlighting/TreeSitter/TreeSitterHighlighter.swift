@@ -1106,6 +1106,37 @@ public final class TreeSitterHighlighter: CodeHighlighter {
     /// "a``b" and every later code span swallows text up to the next backtick.
     private static let separatelyParsed: Set<String> = ["markdown_inline"]
 
+    /// `hits` trimmed to `ranges` (ascending, non-overlapping, in source coordinates; `offset` places them in the
+    /// hits' storage coordinates): a hit inside one range is kept as it is, one spanning a gap is split into its
+    /// pieces within the ranges, one wholly in a gap is dropped. Binary search per hit, so O(hits × log ranges)
+    /// for a hit within one range.
+    static func clipping(_ hits: [Hit], to ranges: [NSRange], offset: Int) -> [Hit] {
+        guard !ranges.isEmpty else { return [] }
+        var kept: [Hit] = []
+        kept.reserveCapacity(hits.count)
+        for hit in hits {
+            let start = hit.range.location - offset, end = NSMaxRange(hit.range) - offset
+            // The first range ending after the hit's start.
+            var low = 0, high = ranges.count
+            while low < high {
+                let mid = (low + high) / 2
+                if NSMaxRange(ranges[mid]) <= start { low = mid + 1 } else { high = mid }
+            }
+            var index = low
+            while index < ranges.count, ranges[index].location < end {
+                let r = ranges[index]
+                let from = max(start, r.location), to = min(end, NSMaxRange(r))
+                if from == start && to == end {
+                    kept.append(hit)
+                } else if to > from {
+                    kept.append((NSRange(location: from + offset, length: to - from), hit.pattern, hit.color))
+                }
+                index += 1
+            }
+        }
+        return kept
+    }
+
     /// Sorts `ranges` ascending and unions overlapping/adjacent ones — tree-sitter
     /// requires included ranges to be ascending and non-overlapping.
     static func mergeAscending(_ ranges: [NSRange]) -> [NSRange] {
@@ -1190,13 +1221,17 @@ public final class TreeSitterHighlighter: CodeHighlighter {
             }
             let markup: NSString = tags.all.isEmpty ? ns : maskingTemplateTags(ns, tags.all)
             guard let subTree = combinedParse(sub, ns: markup, ranges: site.ranges) else { continue }
-            hits += collectHits(
+            // A node of the combined parse can span a gap between the site's ranges (an HTML attribute value
+            // around a `<?php ?>`): its colour belongs to the injected language's text only, never to the host's
+            // code in the gap.
+            var siteHits = collectHits(
                 sub.highlights, tree: subTree, source: markup,
                 offset: offset, clip: clip, nextBase: &nextBase)
-            hits += collectInjectionHits(
+            siteHits += collectInjectionHits(
                 sub, tree: subTree, source: markup, offset: offset,
                 clip: clip, depth: depth + 1, nextBase: &nextBase,
                 templateTags: templateTags, awaitsGrammars: awaitsGrammars)
+            hits += clipping(siteHits, to: site.ranges, offset: offset)
             if !tags.all.isEmpty {
                 hits += templateTagHits(
                     source: ns, tags: tags, offset: offset, clip: clip, nextBase: &nextBase, awaitsGrammars: awaitsGrammars)
