@@ -858,16 +858,11 @@ public final class TreeSitterHighlighter: CodeHighlighter {
             defaultColor: HighlightTheme.colors.foreground, into: storage)
     }
 
-    /// Whether hosts should draw a small color swatch beside hex color literals.
+    /// Whether hosts should mark colour literals (hex, `rgb()`, `hsl()`, names…).
     /// A rendering preference for the host editor — this class never draws chips itself.
     /// `nonisolated(unsafe)`: a host display preference, set from the settings pane and read
     /// when the host lays out chips — both on the main thread.
     public nonisolated(unsafe) static var showColorChips = true
-
-    /// Matches `#RGB` / `#RRGGBB` / `#RRGGBBAA` hex color literals, for hosts
-    /// locating chip positions.
-    public static let colorRegex = try? NSRegularExpression(
-        pattern: "#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\\b")
 
     /// One resolved capture hit: an absolute storage range, its precedence key,
     /// and the color it paints. `pattern` is the capture's patternIndex plus the

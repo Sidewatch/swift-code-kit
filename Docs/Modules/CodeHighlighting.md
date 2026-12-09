@@ -15,7 +15,7 @@ Syntax highlighting for macOS `NSTextStorage`, with two backends behind one `Cod
 - **Hover docs + breadcrumbs** — `hoverInfo(for:in:language:)` returns a highlighted signature plus the doc comment above it (markers derived from the language's own comment tokens); `breadcrumbs(at:text:language:)` returns the enclosing definition path
 - **Structural selection** — `enclosingNodeRange(selection:text:language:)` (Expand Selection) and `siblingRange(of:text:language:forward:)` walk the syntax tree
 - **Theme-agnostic** — you supply colors via `TokenColorProviding`; the process-wide `HighlightTheme.colors` feeds the tree-sitter engine, and colors are read live so a theme change just needs a re-highlight
-- **Color-chip helpers** — `colorRegex` finds `#RGB`/`#RRGGBB`/`#RRGGBBAA` literals and `colorFromHex(_:)` parses them, for editors that draw inline swatches
+- **Color-chip switch** — `showColorChips`, the host's preference for marking colour literals (finding them is swift-text-ops' `CSSColorScanner`)
 - **Headless validation** — `dumpCaptures(path:)` prints every token → capture → role for a file, so highlighting can be verified without a GUI
 - **Tested** — unit tests cover the regex backend, capture-role mapping, hit precedence/clipping, doc-comment extraction, symbol queries (compiled against the real grammars), and the index's path canonicalization
 
