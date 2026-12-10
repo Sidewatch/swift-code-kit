@@ -46,4 +46,5 @@ it to zero unexplained differences is DONE (`Sidewatch/docs/notes/highlighting-a
 table or query must keep that check at 0 (fix, or add a reasoned entry under `accepted/`) and be timed with
 `perf-highlighting.py --ab` (budget: max(0.35 s, 1.5x old) per 300 KB). Tree-sitter `@code` leaves a range
 inside a capture to its own colours; `@attribute`/`@annotation`/`@decorator` paint as attributes (type colour),
-`@tag.attribute` (markup attribute names) as properties.
+`@tag.attribute` (markup attribute names) as properties. A stylesheet's selector names (`.card`, `#main`) wear the
+function colour in both tiers (the CSS query and the CSS/SCSS rule tables), its property names never the same role.

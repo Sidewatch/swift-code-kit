@@ -127,3 +127,12 @@ map was missing `Rules/`, `Models/`, `Extensions/`, `SymbolKind`, `OutlineNode`,
   POSIX classes inside a range (`[[:digit:]]`), backslash escapes as literals. `GitignoreRulesTests` (5 tests); mutants
   caught: a comment anywhere, no trailing slash, no anchoring slash, no escapes, no POSIX classes, no negation, no
   `.distignore`. No reference highlighter covers ignore files, so `highlight-accuracy` cannot check them.
+- 10 Dec 2026 — a stylesheet's selector names. Plain CSS painted `.card`, `#main` and every property name in one
+  role (upstream's query captures all three `@property`), so a stylesheet was one colour in every theme; the SCSS/Less
+  rule table, and the CSS one a preview's code block uses, already gave selector names the function colour. The CSS
+  query now does too (`(class_name) @function`, `(id_name) @function`); a pseudo-class and an attribute selector keep
+  the property colour, a type selector the keyword colour, property names and custom properties the property colour.
+  `OraclePassR3Tests.testStylesheetSelectorNamesStandApartFromPropertyNames` (both tiers). Mutants, each run and
+  restored: a class left `@property`, an id left `@property`, the selector pattern moved last (it took `:hover`) —
+  all caught. 886 tests. Left as it was: the rule tables paint property names in the type colour, the query in the
+  property colour.

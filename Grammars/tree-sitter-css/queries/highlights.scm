@@ -32,8 +32,11 @@
 ((plain_value) @variable
  (#match? @variable "^--"))
 
-(class_name) @property
-(id_name) @property
+; Sidewatch: a selector's own names (`.card`, `#main`) wear the function colour, as the SCSS and Less rule
+; table paints them, so a rule's selector stands apart from the property names in its block. Upstream
+; captures both `@property`, which made a stylesheet one colour.
+(class_name) @function
+(id_name) @function
 (namespace_name) @property
 (property_name) @property
 (feature_name) @property

@@ -256,6 +256,28 @@ final class OraclePassR3Tests: XCTestCase {
         XCTAssertEqual(css.role("href"), "property")
     }
 
+    /// A stylesheet's selector names (`.card`, `#main`) wear the function colour, as the SCSS and Less rule
+    /// table paints them, so a rule's selector stands apart from the property names in its block. A pseudo-class
+    /// and an attribute selector keep the property colour, a type selector the keyword colour.
+    func testStylesheetSelectorNamesStandApartFromPropertyNames() throws {
+        let rule = ".card > #main a:hover, [href], &.active { margin-right: 10px; }\n"
+        let css = try paint(rule, .css, folder: "tree-sitter-css")
+        XCTAssertEqual(css.wholeRole("card"), "function")
+        XCTAssertEqual(css.wholeRole("main"), "function")
+        XCTAssertEqual(css.wholeRole("active"), "function")
+        XCTAssertEqual(css.wholeRole("margin-right"), "property")
+        XCTAssertNotEqual(css.wholeRole("card"), css.wholeRole("margin-right"))
+        XCTAssertEqual(css.wholeRole("hover"), "property")
+        XCTAssertEqual(css.wholeRole("href"), "property")
+        XCTAssertEqual(css.role("a:hover"), "keyword")
+        // The rule table, which paints SCSS, Less and a stylesheet in a preview's code block, agrees.
+        for language in [CodeLanguage.Language.scss, .css] {
+            let painted = PaintedKinds(rule, language)
+            XCTAssertEqual(painted.kind("card"), .function, "\(language)")
+            XCTAssertEqual(painted.kind("main"), .function, "\(language)")
+        }
+    }
+
     /// A YAML directive and an XML DTD attribute default are keywords, not annotations.
     func testDirectivesAreKeywords() throws {
         let yaml = try paint("%YAML 1.2\n---\na: 1\n", .yaml, folder: "tree-sitter-yaml")
