@@ -139,6 +139,31 @@ if let session = cache.session(for: language) {
 `highlight(_:inRanges:)` (every `CodeHighlighter`) colours several ranges of one storage; tree-sitter parses once for all
 of them.
 
+Both calls above find the file's lines and, from a session, copy the whole text into a storage every time: a cost per
+excerpt that grows with the file (about 1.4 billion instructions an excerpt at 1.9 MB, measured through the app's
+preview). For many excerpts of one file, such as a pane that shows a hit and then draws more of the file around it,
+keep an `ExcerptSource`:
+
+```swift
+let index = ExcerptLineIndex(text: text)              // every line's range, one pass; any thread
+let source = ExcerptSource(
+    text: text, index: index, session: cache.session(for: language),
+    fallback: cache.highlighter(for: language), attributes: plain)
+session.warmUp(text: text) {                          // as above: the source never parses on the main thread
+    let rows = source.lines(289...309)                // the text is copied at the first call, never again
+    let more = source.lines(310...709)                // costs the query over these lines only
+}
+source.restart(attributes: other)                     // another font or theme: lines asked for next are coloured afresh
+```
+
+While the session has no tree (its parse has not landed, or the language has no grammar and `session` is nil) the
+lines come from `fallback` with its bounded parse, and `readsFromTree` says which. The lines of a source are the
+session's own, colour for colour (`ExcerptSourceTests`).
+
+A host that will not wait for a large file's parse shows `source.plainLines(289...309)` meanwhile: the same lines in
+the base attributes, asking nothing of the session or the fallback, from the one copy of the text. When the parse
+lands, `lines(_:)` gives them coloured, and the host lays their `.foregroundColor` over the rows it drew.
+
 An HTML document's template tags (`<# #>`, `{{ }}`, WordPress's `wp.template`) are found once per edit, in the session's
 own copy of the text, and a document with no `<#` or `{{` is never searched: every pass used to search the whole text
 through its storage (5.5 s a pass at 16 MB).

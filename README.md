@@ -112,6 +112,13 @@ TreeSitterHighlighter.onRequestedGrammarReady = { language in /* highlight the v
 // too. Stateless with a bounded parse, or from a session parsed once off the main thread.
 let lines = highlighter.highlightedLines(of: text, in: [289...309], attributes: plain)
 session?.warmUp(text: text) { _ = session?.highlightedLines(of: text, in: [289...309], attributes: plain) }
+
+// Many excerpts of one file (a search's hits, then the lines around one as its reader scrolls): keep a source. Its
+// lines are found once (off the main thread), its text copied once, and each excerpt costs the query over its own lines.
+let index = ExcerptLineIndex(text: text)                                   // any thread
+let source = ExcerptSource(text: text, index: index, session: session, fallback: highlighter, attributes: plain)
+let rows = source.lines(289...309)
+let meanwhile = source.plainLines(289...309)                               // uncoloured, while the tree is still being parsed
 ```
 
 Each module's full guide is `Docs/Modules/<Module>.md`.

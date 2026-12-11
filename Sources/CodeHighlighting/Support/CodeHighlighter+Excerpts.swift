@@ -35,6 +35,15 @@ extension CodeHighlighter {
     ) -> [[NSAttributedString]] {
         let ns = text as NSString
         let spans = ExcerptLines.spans(of: ns, through: lines.map(\.upperBound).max() ?? -1)
+        return highlightedLines(of: ns, spans: spans, in: lines, attributes: attributes, contextLimit: contextLimit)
+    }
+
+    /// The same, over lines already found (``ExcerptSource`` finds a file's once).
+    @MainActor
+    func highlightedLines(
+        of ns: NSString, spans: [ExcerptLines.Span], in lines: [ClosedRange<Int>], attributes: [NSAttributedString.Key: Any],
+        contextLimit: Int
+    ) -> [[NSAttributedString]] {
         let kept = lines.map { ExcerptLines.clamp($0, count: spans.count) }
         var out: [[NSAttributedString]] = kept.map { _ in [] }
         for group in ExcerptLines.groups(kept, spans: spans, limit: contextLimit) {
