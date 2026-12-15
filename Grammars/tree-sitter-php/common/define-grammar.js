@@ -12,7 +12,6 @@
 
 const PREC = {
   COMMA: -1,
-  CAST: -1,
   LOGICAL_OR_2: 1,
   LOGICAL_XOR: 2,
   LOGICAL_AND_2: 3,
@@ -31,15 +30,17 @@ const PREC = {
   SHIFT: 16,
   PLUS: 17,
   TIMES: 18,
-  EXPONENTIAL: 19,
-  NEG: 20,
-  INSTANCEOF: 21,
-  INC: 22,
-  SCOPE: 23,
-  NEW: 24,
-  CALL: 25,
-  MEMBER: 26,
-  DEREF: 27,
+  NEG: 19,
+  INSTANCEOF: 20,
+  CAST: 21,
+  EXPONENTIAL: 22,
+  CLONE: 23,
+  INC: 24,
+  SCOPE: 25,
+  NEW: 26,
+  CALL: 27,
+  MEMBER: 28,
+  DEREF: 29,
 };
 
 /**
@@ -70,6 +71,22 @@ const OTHER_RESERVED_KEYWORD_SET = [
   'never', 'null', 'object', 'string', 'true', 'void',
 ].map(r => keyword(r, false));
 
+/**
+ * The types a value can be cast to, e.g. `(int) $x`.
+ *
+ * @see https://www.php.net/manual/en/language.types.type-juggling.php#language.types.typecasting
+ */
+const CAST_TYPES = [
+  'array', 'binary', 'bool', 'boolean', 'double', 'float',
+  'int', 'integer', 'object', 'real', 'string', 'unset',
+];
+
+const CAST_TYPE_CONSTANT_NAMES = CAST_TYPES.filter(type => !['array', 'unset'].includes(type));
+
+const CAST_TYPE_CLASS_NAMES = CAST_TYPE_CONSTANT_NAMES.filter(type => ![
+  'bool', 'float', 'int', 'object', 'string',
+].includes(type));
+
 module.exports = function defineGrammar(dialect) {
   if (dialect !== 'php' && dialect !== 'php_only') {
     throw new Error(`Unknown dialect ${dialect}`);
@@ -90,6 +107,7 @@ module.exports = function defineGrammar(dialect) {
 
       [$.namespace_name],
       [$.heredoc_body],
+      [$.parenthesized_expression, $.argument],
     ],
 
     externals: $ => [
@@ -277,6 +295,7 @@ module.exports = function defineGrammar(dialect) {
 
       _name: $ => choice(
         alias(keyword('static', false), $.name),
+        alias(choice(...CAST_TYPE_CLASS_NAMES.map(type => keyword(type, false))), $.name),
         reserved('classes', $.name),
         $.qualified_name,
         $.relative_name,
@@ -640,25 +659,29 @@ module.exports = function defineGrammar(dialect) {
         keyword('void', false),
       ),
 
-      cast_type: _ => choice(
-        keyword('array', false),
-        keyword('binary', false),
-        keyword('bool', false),
-        keyword('boolean', false),
-        keyword('double', false),
-        keyword('float', false),
-        keyword('int', false),
-        keyword('integer', false),
-        keyword('object', false),
-        keyword('real', false),
-        keyword('string', false),
-        keyword('unset', false),
-      ),
+      cast_type: _ => choice(...CAST_TYPES.map(type => keyword(type, false))),
 
       _return_type: $ => seq(':', field('return_type', choice($.type, $.bottom_type))),
 
-      _const_element: $ => seq($.name, '=', $.expression),
-      _class_const_element: $ => seq(reserved('nothing', $.name), '=', $.expression),
+      _const_element: $ => seq(
+        choice(
+          $.name,
+          alias(choice(...[
+            'bool', 'float', 'int', 'iterable', 'mixed', 'object', 'string', 'void',
+          ].map(type => keyword(type, false))), $.name),
+        ),
+        '=',
+        $.expression,
+      ),
+      _class_const_element: $ => seq(
+        choice(
+          reserved('nothing', $.name),
+          alias($.primitive_type, $.name),
+          alias(keyword('namespace', false), $.name),
+        ),
+        '=',
+        $.expression,
+      ),
 
       echo_statement: $ => seq(keyword('echo'), $._expressions, $._semicolon),
 
@@ -988,14 +1011,22 @@ module.exports = function defineGrammar(dialect) {
         $.cast_expression,
       ),
 
-      unary_op_expression: $ => prec.left(PREC.NEG, seq(
-        field('operator', choice('+', '-', '~', '!')),
-        field('argument', $.expression),
+      unary_op_expression: $ => choice(
+        ...['+', '-', '~', '!'].map(operator => prec.left(
+          operator === '!' ? PREC.NEG : PREC.CAST,
+          seq(field('operator', operator), field('argument', $.expression)),
+        )),
+      ),
+
+      error_suppression_expression: $ => prec.right(PREC.CAST, seq('@', $.expression)),
+
+      clone_expression: $ => prec.right(PREC.CLONE, seq(
+        keyword('clone'),
+        choice(
+          $.expression,
+          field('arguments', $.arguments),
+        ),
       )),
-
-      error_suppression_expression: $ => prec(PREC.INC, seq('@', $.expression)),
-
-      clone_expression: $ => seq(keyword('clone'), $.primary_expression),
 
       primary_expression: $ => choice(
         $._variable,
@@ -1004,6 +1035,10 @@ module.exports = function defineGrammar(dialect) {
         $.qualified_name,
         $.relative_name,
         $.name,
+        prec(-1, alias(
+          choice(...CAST_TYPE_CONSTANT_NAMES.map(type => keyword(type, false))),
+          $.name,
+        )),
         $.array_creation_expression,
         $.print_intrinsic,
         $.anonymous_function,
@@ -1073,21 +1108,11 @@ module.exports = function defineGrammar(dialect) {
         ));
       },
 
-      cast_expression: $ => prec(PREC.CAST, seq(
+      cast_expression: $ => prec.right(PREC.CAST, seq(
         '(',
         field('type', $.cast_type),
         ')',
-        field('value', choice(
-          $._unary_expression,
-          $.include_expression,
-          $.include_once_expression,
-          $.error_suppression_expression,
-        )),
-      )),
-
-      cast_variable: $ => prec(PREC.CAST, seq(
-        '(', field('type', $.cast_type), ')',
-        field('value', $._variable),
+        field('value', $.expression),
       )),
 
       assignment_expression: $ => prec.right(PREC.ASSIGNMENT, seq(
@@ -1138,7 +1163,6 @@ module.exports = function defineGrammar(dialect) {
       )),
 
       _variable: $ => choice(
-        alias($.cast_variable, $.cast_expression),
         $._new_variable,
         $._callable_variable,
         $.scoped_property_access_expression,
@@ -1285,7 +1309,7 @@ module.exports = function defineGrammar(dialect) {
         field('name', alias(
           choice(
             reserved('nothing', $.name),
-            keyword('array', false),
+            ...CAST_TYPES.map(type => keyword(type, false)),
             keyword('fn', false),
             keyword('function', false),
             keyword('match', false),
@@ -1566,7 +1590,7 @@ module.exports = function defineGrammar(dialect) {
 
       binary_expression: $ => choice(
         prec(PREC.INSTANCEOF, seq(
-          field('left', $._unary_expression),
+          field('left', $.expression),
           field('operator', keyword('instanceof')),
           field('right', $._class_name_reference),
         )),

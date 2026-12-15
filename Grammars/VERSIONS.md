@@ -24,7 +24,7 @@ head, which is ahead of the last tag (some repositories rarely tag).
 | kotlin | fwcd/tree-sitter-kotlin | upstream main 1852ea17 (1 Aug 2026) | 0.3.8 | current; updated 2 Oct 2026 from 68f564d4 |
 | lua | tree-sitter-grammars/tree-sitter-lua | v0.5.0 | v0.5.0 | current (= main) |
 | markdown (block + inline) | tree-sitter-grammars/tree-sitter-markdown | v0.5.3 + local patch `sidewatch-markdown-doctype.patch` (block grammar), generated with CLI 0.25.10 | v0.5.3 | patched: an HTML block of type 4 ends (see below) |
-| php | tree-sitter/tree-sitter-php | v0.25.0 | v0.25.0 | current (= main) |
+| php | tree-sitter/tree-sitter-php | v0.25.2 (= main c1e1349) | v0.25.2 | current (16 Dec 2026: typed constants with reserved names, casts of `require`, `clone()` with arguments) |
 | python | tree-sitter/tree-sitter-python | upstream main | v0.25.0 | ahead of the release |
 | ruby | tree-sitter/tree-sitter-ruby | v0.23.1 | v0.23.1 | current (= main) |
 | rust | tree-sitter/tree-sitter-rust | v0.24.2 | v0.24.2 | current (= main) |
@@ -32,7 +32,7 @@ head, which is ahead of the last tag (some repositories rarely tag).
 | sql | DerekStride/tree-sitter-sql | v0.3.11 | v0.3.11 | current (upstream publishes generated sources only in releases) |
 | swift | alex-pinkus/tree-sitter-swift | upstream main 35245fbf + local patches `sidewatch-swift-6.patch` then `sidewatch-swift-typed-throws.patch`, generated with CLI 0.25.10 | 0.7.3 | patched: Swift 6 syntax, typed-throws keyword (see below) |
 | toml | tree-sitter-grammars/tree-sitter-toml | v0.7.0 + local patch `sidewatch-toml-1.1.patch`, generated with CLI 0.25.10 | v0.7.0 | patched: TOML 1.1 escapes and times (see below) |
-| typescript, tsx | tree-sitter/tree-sitter-typescript | v0.23.2 | v0.23.2 | current (= main) |
+| typescript, tsx | tree-sitter/tree-sitter-typescript | v0.23.2 (= main) + local patch `sidewatch-typescript-types.patch`, generated with CLI 0.25.10 | v0.23.2 | patched: exported and imported types (see below) |
 | xml | tree-sitter-grammars/tree-sitter-xml | upstream main (Jan 2026; scanner UB fix) | v0.7.0 | current |
 | yaml | tree-sitter-grammars/tree-sitter-yaml | v0.7.2 | v0.7.2 | current (= main) |
 
@@ -91,6 +91,14 @@ HTML (in the corpus README, lines 468-526). The closing `>` is now its own token
 upstream `grammar.js` it is `seq(alias(token(prec(1, '>')), '>'), $._close_block)` in the type-4 rule. Every other
 `.md` file in TestFiles and the libraries parses identically before and after. `src/tree_sitter/array.h` drift from
 the newer CLI is left out. `OraclePassR3Tests.testMarkdownDoctypeBlockEnds` fails without it.
+
+**typescript, tsx — `tree-sitter-typescript/sidewatch-typescript-types.patch`** (16 Dec 2026). On top of v0.23.2 (also
+main, whose last commit is of January 2025): `export type * from` and `export type * as N from`; an imported type
+inside another type (`import('x').T[]`, `| null`, `<…>`, `Array<import('x').T>`), which upstream takes only as a whole
+annotation; `in` and `out` on a type parameter (one called `out` still is). Over 2,727 real files: 28 that had errors
+parse, none newly fails, and every other tree is the same node for node. `ModernTypeScriptGrammarTests` fails on an
+unpatched parser. To re-apply: `git apply` in a checkout, tree-sitter-javascript 0.23.1 in `node_modules`, and
+`tree-sitter generate` (0.25.10) in `typescript/` and `tsx/`, then copy both `src/`. Not proposed upstream.
 
 **bash — `tree-sitter-bash/sidewatch-bash-5.3.patch`** (3 Oct 2026). On top of v0.25.1: bash 5.3's function
 substitutions `${ cmd; }` and `${| cmd; }` (as `command_substitution`; the blank after `${` is part of the token, and
