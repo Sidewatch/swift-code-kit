@@ -106,6 +106,28 @@ final class HighlightSessionTests: XCTestCase {
         XCTAssertNil(colorAt(s2, ns.range(of: "alpha").location), "nothing painted outside the viewport clip")
     }
 
+    func testParsedTextIsACopyALaterEditLeavesAlone() throws {
+        let session = try XCTUnwrap(HighlightSession(language: .php))
+        XCTAssertNil(session.parsedText(), "nothing is parsed to answer")
+        let storage = NSTextStorage(string: "<?php $a = '👍';")
+        _ = session.highlight(in: storage, text: storage.string, clip: NSRange(location: 0, length: storage.length))
+        let before = try XCTUnwrap(session.parsedText())
+        XCTAssertEqual(String(decoding: before.units, as: UTF16.self), "<?php $a = '👍';")
+        XCTAssertEqual(before.tree.rootNode?.range.length, storage.length)
+        let shape = before.tree.rootNode?.sExpressionString
+
+        storage.replaceCharacters(in: NSRange(location: 6, length: 0), with: "$b = 1; ")
+        session.noteEdit(range: NSRange(location: 6, length: 0), replacementLength: 8, newText: storage.string)
+        XCTAssertEqual(before.units.count, 16)
+        XCTAssertEqual(before.tree.rootNode?.range.length, 16)
+        XCTAssertEqual(before.tree.rootNode?.sExpressionString, shape)
+        let after = try XCTUnwrap(session.parsedText())
+        XCTAssertEqual(String(decoding: after.units, as: UTF16.self), storage.string)
+        XCTAssertEqual(after.tree.rootNode?.range.length, storage.length)
+        session.invalidate()
+        XCTAssertNil(session.parsedText())
+    }
+
     func testNoteEditBeforeFirstHighlightIsNoOp() throws {
         try XCTSkipUnless(TreeSitterHighlighter.supports(.python), "Python grammar failed to load")
         let session = try makeSession("((identifier) @variable.builtin)")

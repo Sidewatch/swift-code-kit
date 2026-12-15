@@ -173,6 +173,15 @@ public final class HighlightSession: @unchecked Sendable {
 
     // MARK: - Cached-tree accessors (no parsing — nil/empty until a tree exists)
 
+    /// The cached tree and the text it was parsed from, to read on another thread while editing goes on here: both
+    /// are copies that a later edit leaves as they are. No parse, and nil until a tree is installed. Neither is
+    /// copied out in full: the tree shares its nodes, and the text its storage until the next edit.
+    public func parsedText() -> ParsedText? {
+        stateLock.lock(); defer { stateLock.unlock() }
+        guard let copy = tree?.copy() else { return nil }
+        return ParsedText(tree: copy, units: mirror)
+    }
+
     /// The cached tree iff it was parsed from exactly `text`; nil when no tree
     /// is installed (pre-parse, warming up, invalidated) or the text diverged
     /// (a desync — `noteEdit` normally keeps the tree current on every edit).
