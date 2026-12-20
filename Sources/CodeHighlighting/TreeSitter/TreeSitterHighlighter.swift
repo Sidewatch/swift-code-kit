@@ -418,7 +418,7 @@ public final class TreeSitterHighlighter: CodeHighlighter {
         case "bash", "sh", "shell": return .bash
         case "yaml": return .yaml
         case "markdown", "md": return .markdown
-        default: return CodeLanguage.Language(rawValue: name) ?? .plainText
+        default: return CodeLanguage.Language(fenceTag: name) ?? .plainText  // a Markdown fence's tag is one of these names
         }
     }
 

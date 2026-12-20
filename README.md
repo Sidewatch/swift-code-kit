@@ -124,9 +124,13 @@ let meanwhile = source.plainLines(289...309)                               // un
 Each module's full guide is `Docs/Modules/<Module>.md`.
 
 ```swift
-// A Markdown fence's tag: a language name or an extension; nil leaves the block plain.
-Language(fenceTag: "python")   // .python
-Language(fenceTag: "rs")       // .rust
+// A Markdown fence's tag: a name, one of the other names people write, or an extension; nil leaves the block plain.
+Language(fenceTag: "python")       // .python
+Language(fenceTag: "golang")       // .go
+Language(fenceTag: "rust,no_run")  // .rust
+
+// The block itself, as HTML. PHP needs no `<?php`; in a `console` or `pycon` session only what follows a prompt is code.
+HighlightedHTML.renderFence(code, tag: "php")
 ```
 
 ## Notes

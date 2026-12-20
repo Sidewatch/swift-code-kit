@@ -51,3 +51,5 @@ languages' fences; Zig, Python, Cairo, Prisma, Q#, Gleam and CUE correctly carry
 - 2 Dec 2026 — files written in .gitignore's pattern syntax detect as Git Ignore: `.distignore` (WP-CLI's
   dist-archive), `.stylelintignore`, `.vscodeignore`, `.helmignore`, `.slugignore`, `.cfignore`, `.ebignore`
   (`DetectionEdgeCaseTests`).
+
+- 20 Dec 2026 — `Language(fenceTag:)` reads the other names people write (`golang`, `shell`, `docker`, `c#`, `objc`, `python3`…), Pandoc's `{.php}`, and cuts what a site adds (`rust,no_run`, `js:app.js`); `Language.fenceName(_:)` is that word. Mutant killed: no aliases.

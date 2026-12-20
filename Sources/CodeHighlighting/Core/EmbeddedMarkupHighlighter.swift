@@ -552,7 +552,7 @@ public final class EmbeddedMarkupHighlighter: CodeHighlighter {
         case "yml": return .yaml
         case "md", "markdown", "qmd", "rmd": return nil
         default:
-            guard let language = Language(rawValue: name.lowercased()), language != .plainText,
+            guard let language = Language(fenceTag: name),
                 !isExecutableMarkdown(language), language != .markdown
             else { return nil }
             return language
