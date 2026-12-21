@@ -44,7 +44,9 @@ extension RuleTables {
                 rules.append(("\(escaped).*$", .comment))
             }
         }
-        if let block = lang.blockComment, !block.open.isEmpty, !block.close.isEmpty {
+        if let exact = exactBlockComment[lang] {
+            rules.append(exact)
+        } else if let block = lang.blockComment, !block.open.isEmpty, !block.close.isEmpty {
             rules.append(nestingLanguages.contains(lang) ? nestedBlock(block.open, block.close) : flatBlock(block.open, block.close))
         }
         if lang == .d { rules.append(nestedBlock("/+", "+/")) }  // D's nesting comment, beside its `/* */`
@@ -96,9 +98,16 @@ extension RuleTables {
         .asciidoc: ("^//(?!//).*$", .comment),
         // A Luau `--[[` or `--[==[` opens a long comment, which may end mid-line with code after it.
         .luau: ("--(?!\\[=*\\[).*$", .comment),
+        // An AnTT `--` opens a comment only where a word may start: `a--b` is one name.
+        .antt: ("--(?<![^\\s\"(),.;@{}»⦃⦄]--).*$", .comment),
         // A Mermaid `%%{init: …}%%` is a directive, not a comment (see `MermaidRules.swift`).
         .mermaid: mermaidComment,
+        // A SOML `#` or `/*` inside a quoted key (`'#a': 1`) is part of it (see `SOMLRules.swift`).
+        .soml: somlLineComment,
     ]
+
+    /// Languages whose block comment needs more than its two marks.
+    static let exactBlockComment: [Language: (String, TokenKind)] = [.soml: somlBlockComment]
 
     /// A second comment form some languages have beside the one the language table records.
     static let extraLineComments: [Language: [(String, TokenKind)]] = [
@@ -112,7 +121,7 @@ extension RuleTables {
     /// rest of the outer comment painted as code.
     static let nestingLanguages: Set<Language> = [
         .fsharp, .ocaml, .reason, .sml, .coq, .wolfram, .haskell, .elm, .idris, .agda, .dhall, .purescript, .lean,
-        .commonlisp, .scheme, .racket, .nim, .swift, .rust, .kotlin, .scala, .dart, .odin,
+        .commonlisp, .scheme, .racket, .nim, .swift, .rust, .kotlin, .scala, .dart, .odin, .antt, .rattle,
     ]
 
     /// `open … close` across lines, ending at the first close.

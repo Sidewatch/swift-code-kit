@@ -21,7 +21,10 @@ struct PaintedKinds {
 
     init(_ text: String, _ language: Language) {
         storage = NSTextStorage(string: text)
+        // One edit, as every caller in the app paints: alone, each run looks its whole line up again.
+        storage.beginEditing()
         SyntaxHighlighter(language: language, colors: Markers()).highlight(storage, in: NSRange(location: 0, length: storage.length))
+        storage.endEditing()
     }
 
     /// The kind painted `offset` characters into the first occurrence of `needle`; nil where it is plain, or

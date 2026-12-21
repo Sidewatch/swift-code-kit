@@ -57,6 +57,9 @@ public enum RegexOutline {
         var lineComment: String? = nil
         /// Whether `/* … */` is skipped while counting braces.
         var blockComments = false
+        /// Words whose `{ … }` between a name and its body is not the body (Rattle's `requires { … }`), and may
+        /// stand on lines of its own; each such block is stepped over, however many lines the clauses take.
+        var clauseWords: Set<String> = []
         /// Whether quotes, backticks and brackets are stripped from names (`"aws_instance" "web"`).
         var cleanNames = false
         /// The lines whose matches are part of a value above them.
@@ -219,8 +222,17 @@ public enum RegexOutline {
         var i = nameEnd
         var depth = 0
         var newlines = 0
+        /// Whether the next `{` opens a clause's block, and whether one is open.
+        var clauseNext = false, inClause = false
         while i < length {
             let c = buffer[i]
+            if depth == 0, !table.clauseWords.isEmpty, isWord(c), i == 0 || !isWord(buffer[i - 1]) {
+                var j = i
+                while j < length, isWord(buffer[j]) { j += 1 }
+                if table.clauseWords.contains(String(decoding: buffer[i..<j], as: UTF16.self)) { clauseNext = true }
+                i = j
+                continue
+            }
             if let comment, c == comment[0], i + comment.count <= length,
                 comment.indices.allSatisfy({ buffer[i + $0] == comment[$0] })
             {
@@ -243,10 +255,16 @@ public enum RegexOutline {
                 i = j < length && buffer[j] == c ? j + 1 : i + 1
                 continue
             case 0x7B:  // {
+                if depth == 0 { (inClause, clauseNext) = (clauseNext, false) }
                 depth += 1
             case 0x7D:  // }
                 if depth == 0 { return nil }
                 depth -= 1
+                if depth == 0, inClause {
+                    (inClause, newlines) = (false, 0)
+                    i += 1
+                    continue
+                }
                 if depth == 0 { return NSRange(location: lineStart, length: i + 1 - lineStart) }
             case 0x3B:  // ;
                 if depth == 0 { return nil }
@@ -260,6 +278,14 @@ public enum RegexOutline {
             i += 1
         }
         return nil
+    }
+
+    /// Whether `unit` belongs to a word: an ASCII letter, a digit or `_`.
+    private static func isWord(_ unit: unichar) -> Bool {
+        switch unit {
+        case 0x30...0x39, 0x41...0x5A, 0x5F, 0x61...0x7A: return true
+        default: return false
+        }
     }
 
     /// Scopes for a levelled table: each symbol runs to the next one of the same or a higher level.

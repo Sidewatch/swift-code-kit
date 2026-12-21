@@ -25,6 +25,8 @@ public enum Language: String, CaseIterable, Sendable {
     case ada
     /// Agda.
     case agda
+    /// AnTT, the proof assistant's language Rattle's contracts are written in.
+    case antt
     /// Apache Conf.
     case apacheconf
     /// AppleScript.
@@ -337,6 +339,8 @@ public enum Language: String, CaseIterable, Sendable {
     case racket
     /// Raku.
     case raku
+    /// Rattle (anthropics/rattle): Rust's syntax with contracts and ghost code written in AnTT.
+    case rattle
     /// Razor (ASP.NET).
     case razor
     /// Reason.
@@ -379,6 +383,8 @@ public enum Language: String, CaseIterable, Sendable {
     case sml
     /// Solidity.
     case solidity
+    /// SOML (soml.sh), a config format: JSON's tree with bare keys, comments, dates and durations.
+    case soml
     /// SPARQL.
     case sparql
     /// SQL.

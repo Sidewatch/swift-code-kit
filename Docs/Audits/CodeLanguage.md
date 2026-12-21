@@ -33,6 +33,8 @@ languages' fences; Zig, Python, Cairo, Prisma, Q#, Gleam and CUE correctly carry
 
 ## Known non-issues (do not "fix" these again)
 
+- `.rt` is Rattle. Other tools have used the extension (React Templates, retired); names alone decide, and Rattle is the
+  one in use.
 - `.plist` detects as XML while `.entitlements` detects as the `plist` language; both highlight through
   the XML grammar, and the XML answer for `.plist` is deliberate (binary plists exist).
 - A Roblox project may keep Luau in `.lua` files (Rojo accepts both); detection reads names only, so those stay Lua
@@ -53,3 +55,5 @@ languages' fences; Zig, Python, Cairo, Prisma, Q#, Gleam and CUE correctly carry
   (`DetectionEdgeCaseTests`).
 
 - 20 Dec 2026 — `Language(fenceTag:)` reads the other names people write (`golang`, `shell`, `docker`, `c#`, `objc`, `python3`…), Pandoc's `{.php}`, and cuts what a site adds (`rust,no_run`, `js:app.js`); `Language.fenceName(_:)` is that word. Mutant killed: no aliases.
+- 22 Dec 2026 — SOML (`.soml`), Rattle (`.rt`) and AnTT (`.antt`) added, with their comment forms, symbols and fence
+  names (`RattleAndSOMLDetectionTests`).

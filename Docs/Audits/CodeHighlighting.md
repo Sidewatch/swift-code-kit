@@ -57,6 +57,11 @@ map was missing `Rules/`, `Models/`, `Extensions/`, `SymbolKind`, `OutlineNode`,
 
 ## Known non-issues (do not "fix" these again)
 
+- SOML paints a date (`2026-11-01`) as a number, as its instants and durations are; the official TextMate grammar scopes
+  instants and durations and leaves a date plain. A date is a scalar of its own type in the specification.
+- A capitalised name an AnTT signature declares (`Triple : Type 0`) is a type, where Anthropic's own grammar calls it a
+  function; each of several names in one signature (`lo mid hi : Tri`) is declared, where that grammar marks the first.
+- Rattle runs on a rule table, not a tree-sitter grammar. The two community grammars were not evaluated.
 - `ResolvingQueryCursor` / `next()` deprecation warnings (3 sites): SwiftTreeSitter asks for `ResolvingQueryMatchSequence`. Deliberately left — the migration touches the hot query loop and wants its own measured change.
 - `TreeSitterHighlighter.loadedCount` had no caller — removed 13 Oct 2026.
 - `CommentKeywords.regex` is a `try!` on a literal pattern — fine.
@@ -139,3 +144,19 @@ map was missing `Rules/`, `Models/`, `Extensions/`, `SymbolKind`, `OutlineNode`,
 - 11 Dec 2026 — `ExcerptSource` and `ExcerptLineIndex`: a file kept for many excerpts. `highlightedLines` found the file's lines and copied its whole text into a storage on every call, so each excerpt of a 1.9 MB file cost about 1.4 billion instructions on the main thread (measured through the app's Find in Files preview); a source finds the lines once, off the main thread, copies the text at the first excerpt and then pays the query over the lines asked for. `ExcerptSourceTests` (8): its lines are the session's own, colour for colour; one copy and one parse however many excerpts; a session whose parse has not landed is never parsed on the main thread (the fallback colours until then); the fallback reads a bounded context; new attributes start the copy again; the index counts and measures lines as `enumerateLines` does (CRLF, lone CR, U+2028, no final terminator, empty). 12 deliberate breaks: 11 fail an assertion, and lines not clamped to the file crash the test run (an index past the end). The stateless excerpt call now shares its body with the source's fallback path (`highlightedLines(of:spans:in:attributes:contextLimit:)`, internal); `ExcerptHighlightingTests` unchanged and passing. Later the same day, `ExcerptSource.plainLines(_:)`: the same lines uncoloured, from the one copy of the text, asking nothing of the session or the fallback, for a host that draws a large file before its parse has landed and colours the rows when it does (the app's Find in Files preview waited 577 ms for a 1.9 MB file's parse before showing its hit; drawn plain first it shows in about 100 ms). Three more tests (11 in all): nothing is asked of either highlighter and nothing is parsed; plain lines stay plain once the same lines have been coloured, and share the one copy; lines the file does not have are left out. 4 deliberate breaks: returning the coloured lines, dropping the base attributes and reading the next line's span each fail an assertion; a range not clamped to the file crashes the test run (an index past the end).
 
 - 20 Dec 2026 — `HighlightedHTML.renderFence(_:tag:)` and `renderSnippet(_:language:)`: PHP with no `<?php` is coloured (the grammar reads it as text), and a `console` or `pycon` session colours only what follows a prompt. The editor's embedded languages read the same fence names. Known gap: PHP without `<?php` inside a Markdown file's SOURCE is still plain in the editor. Mutant killed: a session's output coloured.
+- 22 Dec 2026 — SOML, Rattle and AnTT: rule tables (`SOMLRules`, `RattleRules`, `AnTTRules`) and outlines (`SOMLOutline`;
+  regex tables for the other two), written from SOML's specification v0.1 and from anthropics/rattle at 3237c14. The
+  braces of a Rattle contract, a ghost form and `prove!` are painted by AnTT's rules. Checked against:
+  - SOML's conformance suite: the outline's keys equal the expected keys in every valid case but one (two keys that
+    differ only in Unicode normalisation, which Foundation's dictionary merges in the expected value). It is a test:
+    `SOML_CONFORMANCE=<copy of conformance/> swift test --filter SOMLOutline`; skipped without the variable.
+  - SOML's official TextMate grammar over the suite's 1,365 files: no difference but dates (above). It found a real
+    fault, a quoted key holding `#` or `/*` read as a comment, fixed by one scan for keys, values and comments.
+  - Anthropic's AnTT grammar over the repository's 43 `.antt` files: 99.92% of characters the same, the rest above; and
+    the samples of its word list (`AnTTRulesTests`).
+  - A community TextMate grammar for Rattle over 166 real `.rt` files: 98.2% the same. The largest groups of the rest
+    were read and are conventions of this library (constants, attributes and lifetimes in their own colours).
+  Time at 300 KB: SOML 0.044 s, AnTT 0.062 s, Rattle 0.120 s (Rust 0.211 s). Unfinished and hostile input (unclosed and
+  20,000-deep braces, lines of 300,000 characters): one hang found and fixed, AnTT's `from` reading to the line's end
+  (now 0.45 s, `testALongLineOfImportsPaintsAtOnce`). 75 mutants, one per rule: 71 caught, the other four paint the same
+  (the plain-identifier rule twice; AnTT's numerals and bytes inside a contract, which Rust's rules already paint).

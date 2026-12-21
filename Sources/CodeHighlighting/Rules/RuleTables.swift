@@ -159,6 +159,9 @@ enum RuleTables {
         case .gdscript: return gdscript
         case .gdresource: return gdresource
         case .luau: return luau
+        case .soml: return soml
+        case .antt: return antt
+        case .rattle: return rattle
         case .thrift: return thrift
         case .wolfram: return wolfram
         case .latex: return latex

@@ -189,6 +189,30 @@ extension RegexOutline {
         t[.idris] = dependentlyTyped
         t[.agda] = dependentlyTyped
         t[.lean] = dependentlyTyped
+        // AnTT: each name with a signature, whatever characters it is made of, under its module, data or record.
+        let anttMarks = #"^[ \t]*(?:(?:pub|axiom|unfoldable|abbrev|pattern|instance)[ \t]+)*"#
+        t[.antt] = Table(
+            rules: [
+                r(anttMarks + #"(?:data|record)[ \t]+([^\s"(),.;@{}]+)"#, .type),
+                r(anttMarks + #"(?:module|mod)[ \t]+(?!_\s)([^\s"(),.;@{}]+)"#, .module),
+                r(anttMarks + #"ruleset[ \t]+([^\s"(),.;@{}]+)"#, .function),
+                r(
+                    anttMarks
+                        + #"(?!(?:--|let|[→×↦|=:λ])(?:[ \t]|$))([^\s"(),.;@{}]+)[ \t]*(?:\{[^{}\n]*\}[ \t]*)?(?<=[ \t}]):(?:[ \t]|$)"#,
+                    .function),
+            ], scoping: .indentation)
+        // Rattle: Rust's items, an `impl` by what it implements, each function's body found past its contract.
+        let rattleLead = #"^[ \t]*(?:(?:pub(?:\([^)\n]*\))?|const|async|unsafe|safe|asm|final|default|extern(?:[ \t]+"[^"\n]*")?)[ \t]+)*"#
+        t[.rattle] = Table(
+            rules: [
+                r(rattleLead + #"mod[ \t]+([A-Za-z_]\w*)"#, .module),
+                r(rattleLead + #"(?:struct|union|trait|type)[ \t]+([A-Za-z_]\w*)"#, .type),
+                r(rattleLead + #"enum[ \t]+([A-Za-z_]\w*)"#, .enumeration),
+                r(rattleLead + #"impl\b(?:<[^{\n]*?>(?=[ \t]))?[ \t]+([^{\n]*?)[ \t]*(?:\{|\bwhere\b|$)"#, .type),
+                r(rattleLead + #"fn[ \t]+([A-Za-z_]\w*)"#, .function),
+                r(#"^[ \t]*macro_rules![ \t]*([A-Za-z_]\w*)"#, .function),
+            ], scoping: .braces, lineComment: "//", blockComments: true,
+            clauseWords: ["requires", "ensures", "always", "canceled", "panics_only_if", "spec", "total_if", "ghost"])
         let ml = Table(
             rules: [
                 r(#"^[ \t]*module[ \t]+(?:type[ \t]+|rec[ \t]+)?([A-Z][\w']*)"#, .module),

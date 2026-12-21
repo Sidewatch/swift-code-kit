@@ -35,7 +35,7 @@ extension RuleTables {
 
     /// ML-style languages: a name may carry primes (`foldl'`, `x''`).
     static let primedNames: Set<Language> = [
-        .agda, .coq, .elm, .fsharp, .haskell, .idris, .lean, .ocaml, .purescript, .reason, .rescript, .sml,
+        .agda, .antt, .coq, .elm, .fsharp, .haskell, .idris, .lean, .ocaml, .purescript, .reason, .rescript, .sml,
     ]
 
     /// The other programming languages on the regex tier.
@@ -43,7 +43,7 @@ extension RuleTables {
         .actionscript, .ada, .applescript, .awk, .cairo, .carbon, .coffeescript, .crystal, .cuda, .d, .dart,
         .elixir, .erlang, .fortran, .gleam, .glsl, .go, .gradle, .groovy, .hack, .haxe, .hlsl, .java, .javascript,
         .julia, .kotlin, .lua, .luau, .matlab, .metal, .move, .nim, .objectivec, .objectivecpp, .odin, .opencl, .pascal,
-        .perl, .php, .powershell, .prolog, .python, .qsharp, .r, .raku, .ruby, .rust, .scala, .smalltalk,
+        .perl, .php, .powershell, .prolog, .python, .qsharp, .r, .raku, .rattle, .ruby, .rust, .scala, .smalltalk,
         .solidity, .starlark, .swift, .systemverilog, .tcl, .typescript, .v, .vala, .vbscript, .verilog, .vhdl,
         .vyper, .wolfram, .zig, .c, .cpp, .csharp, .tsx, .jsx,
     ]

@@ -38,6 +38,8 @@ final class ShowcaseCommentTests: XCTestCase {
     static let notComments: [String: Set<String>] = [
         "julia": ["# Arguments", "# Examples"],
         "elixir": ["## Examples"],
+        // A line of a SOML block string is text, whatever it starts with.
+        "soml": ["# Not a comment, /* nor is this */."],
         // A Mermaid `%%{init: …}%%` line is a directive, not a comment.
         "mermaid": [
             #"%%{init: {"theme": "neutral", "securityLevel": "loose"}}%%"#,

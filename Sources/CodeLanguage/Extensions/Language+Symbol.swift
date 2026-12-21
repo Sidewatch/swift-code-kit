@@ -25,7 +25,7 @@ public extension Language {
             .coffeescript, .commonlisp, .cpp, .crystal, .csharp, .d, .dart, .elisp, .elixir, .elm, .erlang, .fennel,
             .fortran, .fsharp, .gdscript, .gleam, .go, .groovy, .hack, .haskell, .haxe, .java, .javascript, .jq, .jsx,
             .kotlin, .lex, .lua, .luau, .move, .nim, .objectivec, .objectivecpp, .ocaml, .odin, .pascal, .perl, .php, .prolog,
-            .purescript, .python, .qsharp, .racket, .raku, .reason, .rego, .rescript, .ruby, .rust, .scala, .scheme,
+            .purescript, .python, .qsharp, .racket, .raku, .rattle, .reason, .rego, .rescript, .ruby, .rust, .scala, .scheme,
             .smalltalk, .sml, .solidity, .tcl, .tsx, .typescript, .v, .vala, .vbnet, .vbscript, .vimscript, .vyper,
             .yacc, .zig:
             return "chevron.left.forwardslash.chevron.right"
@@ -45,7 +45,7 @@ public extension Language {
             return "curlybraces"
         // Configuration.
         case .yaml, .toml, .ini, .properties, .editorconfig, .xcconfig, .apacheconf, .nginx, .caddyfile, .hosts, .systemd,
-            .crontab, .manifest, .gdresource:
+            .crontab, .manifest, .gdresource, .soml:
             return "slider.horizontal.3"
         case .dotenv:
             return "key"
@@ -88,7 +88,7 @@ public extension Language {
             .wat:
             return "cpu"
         // Maths, statistics and proofs.
-        case .matlab, .r, .julia, .sas, .stata, .wolfram, .lean, .coq, .agda, .idris:
+        case .matlab, .r, .julia, .sas, .stata, .wolfram, .lean, .coq, .agda, .antt, .idris:
             return "function"
         // Git and diffs.
         case .gitcommit, .gitconfig, .gitattributes, .gitignore:

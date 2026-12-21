@@ -13,7 +13,7 @@ import CodeLanguage
 
 /// One answer to "what is this file's outline?", for every language: Markdown-family headings,
 /// stylesheet sections, a page's or template's structure and code, tree-sitter definitions, a data
-/// file's key tree, Nix bindings, reST sections, or the regex tier's declarations. The host passes its highlight session so the tree-backed sources read the
+/// file's key tree, Nix bindings, SOML keys, reST sections, or the regex tier's declarations. The host passes its highlight session so the tree-backed sources read the
 /// session's cached tree; without one they answer empty rather than parse on the caller's thread.
 public enum DocumentOutline {
     /// Where a language's outline comes from.
@@ -33,6 +33,8 @@ public enum DocumentOutline {
         case markup
         /// A Nix file's attribute and `let` bindings, two levels deep.
         case bindings
+        /// A SOML file's keys to three levels, read by ``SOMLOutline``.
+        case configKeys
         /// reStructuredText section titles.
         case sections
         /// The regex tier's declaration patterns.
@@ -50,6 +52,7 @@ public enum DocumentOutline {
         if StylesheetOutline.supports(language) { return .stylesheet }
         if MarkupOutline.supports(language) { return .markup }
         if language == .nix { return .bindings }
+        if language == .soml { return .configKeys }
         if language == .restructuredtext { return .sections }
         if RegexOutline.supports(language) { return .lines }
         if SymbolQueries.sources[language] != nil { return .syntaxTree }
@@ -72,6 +75,7 @@ public enum DocumentOutline {
         case .propertyList: return PlistStructure.outlineSymbols(in: text)
         case .markup: return MarkupOutline.symbols(in: text, language: language)
         case .bindings: return NixOutline.symbols(in: text)
+        case .configKeys: return SOMLOutline.symbols(in: text)
         case .sections: return RestructuredTextOutline.symbols(in: text)
         case .lines: return RegexOutline.symbols(in: text, language: language)
         case .none: return []
