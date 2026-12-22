@@ -259,6 +259,7 @@ public extension Language {
         "ini": .ini,
         "desktop": .ini,  // a freedesktop.org desktop entry is INI-shaped
         "inl": .cpp,
+        "ino": .cpp,  // an Arduino sketch: C++ the IDE adds a header and prototypes to
         "inputactions": .json,
         "ins": .latex,
         "ipp": .cpp,
@@ -366,6 +367,7 @@ public extension Language {
         "path": .systemd,
         "pck": .plsql,
         "pcss": .postcss,
+        "pde": .java,  // a Processing sketch: Java without the class around it
         "pgsql": .plpgsql,
         "php": .php,
         "php3": .php,
