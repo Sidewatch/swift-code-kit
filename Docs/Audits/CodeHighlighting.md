@@ -160,3 +160,13 @@ map was missing `Rules/`, `Models/`, `Extensions/`, `SymbolKind`, `OutlineNode`,
   20,000-deep braces, lines of 300,000 characters): one hang found and fixed, AnTT's `from` reading to the line's end
   (now 0.45 s, `testALongLineOfImportsPaintsAtOnce`). 75 mutants, one per rule: 71 caught, the other four paint the same
   (the plain-identifier rule twice; AnTT's numerals and bytes inside a contract, which Rust's rules already paint).
+- **28 Dec 2026, hostile nesting.** Two faults, found by the app's corrupt-input run and reproduced here before the fix:
+  - 255 or more nested Markdown blocks ended the process (the scanner wrote past tree-sitter's state buffer). Fixed in the
+    vendored scanner (`Grammars/VERSIONS.md`); seven openers at 253, 254, 255 and 2,000 deep, and eight kinds of block
+    inside 254 quotes, are tests. The other vendored scanners' save functions were read: each is of a fixed size or
+    checks its room.
+  - 100,000 unclosed brackets held a highlight pass for 23 to 32 s: a query looks along each token's later siblings for a
+    named one, and an error node of brackets has none. `MutableTree.isRunaway` finds such a tree and it is not queried,
+    so its text stays uncoloured. 0.4 s in a debug build. A broken file of a usual size is coloured as before (tests).
+  - Limit: the search for an error node stops after 20,000 nodes, so one that follows more siblings than that is not found.
+  - 12 mutants, all caught. Full suite 945 tests, passed.

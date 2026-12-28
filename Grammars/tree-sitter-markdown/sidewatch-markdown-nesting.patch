@@ -1,0 +1,39 @@
+Sidewatch patch on tree-sitter-markdown v0.5.3 (block grammar), applied to src/scanner.c by hand; nothing is generated.
+
+`serialize` copied every open block into tree-sitter's 1,024-byte state buffer without a check, so the 255th nested block
+(quotes, list items, a fence inside them) wrote past it: tree-sitter's own assertion then ended the process, and a build
+without assertions would have run on over damaged memory. At 254 open blocks the scanner now opens no more.
+
+--- a/src/scanner.c
++++ b/src/scanner.c
+@@ -218,6 +218,9 @@
+     bool simulate;
+ } Scanner;
+ 
++// The most blocks `serialize` can write: its five state bytes, then one Block each, in tree-sitter's buffer.
++#define MAX_OPEN_BLOCKS ((TREE_SITTER_SERIALIZATION_BUFFER_SIZE - 5) / sizeof(Block))
++
+ static void push_block(Scanner *s, Block b) {
+     if (s->open_blocks.size == s->open_blocks.capacity) {
+         s->open_blocks.capacity =
+@@ -1579,7 +1582,19 @@
+                                                 const bool *valid_symbols) {
+     Scanner *scanner = (Scanner *)payload;
+     scanner->simulate = false;
+-    return scan(scanner, lexer, valid_symbols);
++    if (scanner->open_blocks.size < MAX_OPEN_BLOCKS)
++        return scan(scanner, lexer, valid_symbols);
++    // As many blocks are open as can be saved: no other may open, so what would open one is read as text.
++    bool allowed[PIPE_TABLE_LINE_ENDING + 1];
++    memcpy(allowed, valid_symbols, sizeof(allowed));
++    allowed[BLOCK_QUOTE_START] = false;
++    allowed[INDENTED_CHUNK_START] = false;
++    for (int t = LIST_MARKER_MINUS; t <= FENCED_CODE_BLOCK_START_TILDE; t++)
++        allowed[t] = false;
++    allowed[HTML_BLOCK_1_START] = false;
++    for (int t = HTML_BLOCK_2_START; t <= HTML_BLOCK_7_START; t++)
++        allowed[t] = false;
++    return scan(scanner, lexer, allowed);
+ }
+ 
+ unsigned tree_sitter_markdown_external_scanner_serialize(void *payload,

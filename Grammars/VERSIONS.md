@@ -23,7 +23,7 @@ head, which is ahead of the last tag (some repositories rarely tag).
 | json | tree-sitter/tree-sitter-json | upstream main 254c42a6, generated here with CLI 0.24.4 | v0.24.8 | current; main fixes `1E+9` (signed exponents) — a real JSON parse error, unreleased since 17 Aug 2026 |
 | kotlin | fwcd/tree-sitter-kotlin | upstream main 1852ea17 (1 Aug 2026) | 0.3.8 | current; updated 2 Oct 2026 from 68f564d4 |
 | lua | tree-sitter-grammars/tree-sitter-lua | v0.5.0 | v0.5.0 | current (= main) |
-| markdown (block + inline) | tree-sitter-grammars/tree-sitter-markdown | v0.5.3 + local patch `sidewatch-markdown-doctype.patch` (block grammar), generated with CLI 0.25.10 | v0.5.3 | patched: an HTML block of type 4 ends (see below) |
+| markdown (block + inline) | tree-sitter-grammars/tree-sitter-markdown | v0.5.3 + local patches `sidewatch-markdown-doctype.patch` (block grammar), generated with CLI 0.25.10, and `sidewatch-markdown-nesting.patch` (block scanner) | v0.5.3 | patched: an HTML block of type 4 ends (see below) |
 | php | tree-sitter/tree-sitter-php | v0.25.2 (= main c1e1349) | v0.25.2 | current (16 Dec 2026: typed constants with reserved names, casts of `require`, `clone()` with arguments) |
 | python | tree-sitter/tree-sitter-python | upstream main | v0.25.0 | ahead of the release |
 | ruby | tree-sitter/tree-sitter-ruby | v0.23.1 | v0.23.1 | current (= main) |
@@ -81,6 +81,11 @@ one in a typed throws clause; the clause now holds a `(throws)` node, which the 
 pattern paints. Upstream's four typed-throws tests gain that node in their expected trees. `defer { … }` is a query
 change only: upstream parses it as a call with a trailing closure (its own corpus pins that shape), so
 `highlights.scm` paints the name `defer` as a keyword. `ShellDockerSwiftGrammarTests` fails on both without them.
+
+**markdown — `tree-sitter-markdown/sidewatch-markdown-nesting.patch`** (28 Dec 2026). The block grammar's `src/scanner.c`
+only. `serialize` copied every open block into tree-sitter's 1,024-byte state buffer unchecked, so the 255th nested
+quote or list item wrote past it and tree-sitter's assertion ended the process. The scanner now opens no block past 254;
+what would open one is text. Reapply it after an update until upstream checks the size. Test: `HostileNestingTests`.
 
 **markdown — `tree-sitter-markdown/sidewatch-markdown-doctype.patch`** (6 Oct 2026). On top of v0.5.3, the block
 grammar only: an HTML block of type 4 (`<!DOCTYPE html>`; CommonMark ends it at the first line holding `>`) never

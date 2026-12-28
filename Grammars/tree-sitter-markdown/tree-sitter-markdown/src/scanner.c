@@ -218,6 +218,9 @@ typedef struct {
     bool simulate;
 } Scanner;
 
+// The most blocks `serialize` can write: its five state bytes, then one Block each, in tree-sitter's buffer.
+#define MAX_OPEN_BLOCKS ((TREE_SITTER_SERIALIZATION_BUFFER_SIZE - 5) / sizeof(Block))
+
 static void push_block(Scanner *s, Block b) {
     if (s->open_blocks.size == s->open_blocks.capacity) {
         s->open_blocks.capacity =
@@ -1579,7 +1582,19 @@ bool tree_sitter_markdown_external_scanner_scan(void *payload, TSLexer *lexer,
                                                 const bool *valid_symbols) {
     Scanner *scanner = (Scanner *)payload;
     scanner->simulate = false;
-    return scan(scanner, lexer, valid_symbols);
+    if (scanner->open_blocks.size < MAX_OPEN_BLOCKS)
+        return scan(scanner, lexer, valid_symbols);
+    // As many blocks are open as can be saved: no other may open, so what would open one is read as text.
+    bool allowed[PIPE_TABLE_LINE_ENDING + 1];
+    memcpy(allowed, valid_symbols, sizeof(allowed));
+    allowed[BLOCK_QUOTE_START] = false;
+    allowed[INDENTED_CHUNK_START] = false;
+    for (int t = LIST_MARKER_MINUS; t <= FENCED_CODE_BLOCK_START_TILDE; t++)
+        allowed[t] = false;
+    allowed[HTML_BLOCK_1_START] = false;
+    for (int t = HTML_BLOCK_2_START; t <= HTML_BLOCK_7_START; t++)
+        allowed[t] = false;
+    return scan(scanner, lexer, allowed);
 }
 
 unsigned tree_sitter_markdown_external_scanner_serialize(void *payload,

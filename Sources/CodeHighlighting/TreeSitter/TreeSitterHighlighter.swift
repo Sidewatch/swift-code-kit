@@ -517,6 +517,7 @@ public final class TreeSitterHighlighter: CodeHighlighter {
         }
         guard let query else { return [] }
         var found: [(name: String, kind: SymbolKind, range: NSRange, scope: NSRange?)] = []
+        guard !tree.isRunaway else { return [] }
         let cursor = query.execute(in: tree)
         while let match = cursor.next() {
             for capture in match.captures {
@@ -892,7 +893,7 @@ public final class TreeSitterHighlighter: CodeHighlighter {
     ) -> [Hit] {
         let base = nextBase
         nextBase += 1_000_000
-        guard clip.length > 0 else { return [] }  // nothing can paint inside an empty clip
+        guard clip.length > 0, !tree.isRunaway else { return [] }  // nothing can paint inside an empty clip
         let cursor = query.execute(in: tree)
         // Clip in source (query) coordinates, clamped to the source bounds.
         let lower = min(max(0, clip.location - offset), ns.length)
@@ -1064,6 +1065,7 @@ public final class TreeSitterHighlighter: CodeHighlighter {
     ) -> [(name: String, ranges: [NSRange])] {
         var grouped: [String: [NSRange]] = [:]
         var order: [String] = []
+        guard !tree.isRunaway else { return [] }
         let cursor = injQuery.execute(in: tree)
         if let clip {
             let lower = min(max(0, clip.location), ns.length)
@@ -1499,7 +1501,7 @@ public final class TreeSitterHighlighter: CodeHighlighter {
             try? parser.setLanguage(g.language)
             tree = parser.parse(source)
         }
-        guard let tree else { return }
+        guard let tree, !tree.isRunaway else { return }
         let cursor = g.highlights.execute(in: tree)
         var resolving = cursor.resolve(
             with: Predicate.Context(textProvider: { r, _ in NSMaxRange(r) <= ns.length ? ns.substring(with: r) : nil }))
