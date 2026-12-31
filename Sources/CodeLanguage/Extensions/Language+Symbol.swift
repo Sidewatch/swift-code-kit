@@ -21,7 +21,7 @@ public extension Language {
         // Programming languages: the code brackets. Swift wears its own bird.
         case .swift:
             return "swift"
-        case .abap, .actionscript, .ada, .applescript, .awk, .c, .cairo, .carbon, .cfml, .clips, .clojure, .cobol,
+        case .abap, .actionscript, .ada, .applescript, .awk, .blood, .c, .cairo, .carbon, .cfml, .clips, .clojure, .cobol,
             .coffeescript, .commonlisp, .cpp, .crystal, .csharp, .d, .dart, .elisp, .elixir, .elm, .erlang, .fennel,
             .fortran, .fsharp, .gdscript, .gleam, .go, .groovy, .hack, .haskell, .haxe, .java, .javascript, .jq, .jsx,
             .kotlin, .lex, .lua, .luau, .move, .nim, .objectivec, .objectivecpp, .ocaml, .odin, .pascal, .perl, .php, .prolog,

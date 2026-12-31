@@ -40,7 +40,7 @@ extension RuleTables {
 
     /// The other programming languages on the regex tier.
     static let codeNames: Set<Language> = [
-        .actionscript, .ada, .applescript, .awk, .cairo, .carbon, .coffeescript, .crystal, .cuda, .d, .dart,
+        .actionscript, .ada, .applescript, .awk, .blood, .cairo, .carbon, .coffeescript, .crystal, .cuda, .d, .dart,
         .elixir, .erlang, .fortran, .gleam, .glsl, .go, .gradle, .groovy, .hack, .haxe, .hlsl, .java, .javascript,
         .julia, .kotlin, .lua, .luau, .matlab, .metal, .move, .nim, .objectivec, .objectivecpp, .odin, .opencl, .pascal,
         .perl, .php, .powershell, .prolog, .python, .qsharp, .r, .raku, .rattle, .ruby, .rust, .scala, .smalltalk,

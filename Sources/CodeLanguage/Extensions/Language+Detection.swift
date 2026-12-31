@@ -89,6 +89,7 @@ public extension Language {
         "bdy": .plsql,
         "bib": .bibtex,
         "bicep": .bicep,
+        "blood": .blood,
         "bzl": .starlark,
         "c": .c,
         "c++": .cpp,

@@ -56,6 +56,7 @@ public extension Language {
         .bibtex: Meta(name: "BibTeX", family: .tex, lineComment: "%", block: nil),
         .bicep: Meta(name: "Bicep", family: .cLike, lineComment: "//", block: BlockComment(open: "/*", close: "*/")),
         .blade: Meta(name: "Blade (Laravel)", family: .markup, lineComment: nil, block: BlockComment(open: "{{--", close: "--}}")),
+        .blood: Meta(name: "Blood", family: .cLike, lineComment: "//", block: nil),
         .c: Meta(name: "C", family: .cLike, lineComment: "//", block: BlockComment(open: "/*", close: "*/")),
         .caddyfile: Meta(name: "Caddyfile", family: .shellLike, lineComment: "#", block: nil),
         .cairo: Meta(name: "Cairo", family: .cLike, lineComment: "//", block: nil),

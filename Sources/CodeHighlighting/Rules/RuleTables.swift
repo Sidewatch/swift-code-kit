@@ -48,6 +48,7 @@ enum RuleTables {
         case .bash, .sh, .zsh: return bash
         case .batch: return batch
         case .bicep: return bicep
+        case .blood: return blood
         case .crystal: return crystal
         case .just: return just
         case .nginx: return nginx

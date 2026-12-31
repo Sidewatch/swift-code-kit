@@ -60,6 +60,9 @@ public enum RegexOutline {
         /// Words whose `{ … }` between a name and its body is not the body (Rattle's `requires { … }`), and may
         /// stand on lines of its own; each such block is stepped over, however many lines the clauses take.
         var clauseWords: Set<String> = []
+        /// Whether a declaration may have no body and nothing to mark its end (Blood's `type Port = u16`): its `{`
+        /// must then come before the next declaration, or that one's body would be taken for its own.
+        var bodiless = false
         /// Whether quotes, backticks and brackets are stripped from names (`"aws_instance" "web"`).
         var cleanNames = false
         /// The lines whose matches are part of a value above them.
@@ -117,7 +120,7 @@ public enum RegexOutline {
         var out: [Symbol] = []
         out.reserveCapacity(found.count)
         var levels: [Int] = []
-        for item in found {
+        for (index, item) in found.enumerated() {
             var name = ns.substring(with: item.name).trimmingCharacters(in: .whitespaces)
             if table.cleanNames { name = cleaned(name) }
             if let readName = table.readName { name = readName(name) }
@@ -129,7 +132,9 @@ public enum RegexOutline {
             switch table.scoping {
             case .flat, .levels: scope = nil  // levels are scoped below, once every symbol is known
             case .indentation: scope = indentationScope(line: line, lineStarts: lineStarts, buffer: buffer, continued: continued)
-            case .braces: scope = braceScope(from: NSMaxRange(item.name), lineStart: item.lineStart, buffer: buffer, table: table)
+            case .braces:
+                let next = table.bodiless && index + 1 < found.count ? found[index + 1].lineStart : length
+                scope = braceScope(from: NSMaxRange(item.name), lineStart: item.lineStart, before: next, buffer: buffer, table: table)
             }
             out.append(Symbol(name: name, kind: item.rule.kind, range: item.name, line: line + 1, scopeRange: scope))
             levels.append(item.rule.level)
@@ -215,8 +220,8 @@ public enum RegexOutline {
     }
 
     /// A declaration's `{ … }` block: the first `{` after its name (within three lines, before any
-    /// `;` or `}`) to its matching `}`, strings and comments skipped. Nil when there is none.
-    private static func braceScope(from nameEnd: Int, lineStart: Int, buffer: [unichar], table: Table) -> NSRange? {
+    /// `;` or `}`, and before `limit`) to its matching `}`, strings and comments skipped. Nil when there is none.
+    private static func braceScope(from nameEnd: Int, lineStart: Int, before limit: Int, buffer: [unichar], table: Table) -> NSRange? {
         let length = buffer.count
         let comment = table.lineComment.map { Array($0.utf16) }
         var i = nameEnd
@@ -226,6 +231,7 @@ public enum RegexOutline {
         var clauseNext = false, inClause = false
         while i < length {
             let c = buffer[i]
+            if depth == 0, i >= limit { return nil }
             if depth == 0, !table.clauseWords.isEmpty, isWord(c), i == 0 || !isWord(buffer[i - 1]) {
                 var j = i
                 while j < length, isWord(buffer[j]) { j += 1 }

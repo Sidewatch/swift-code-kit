@@ -61,6 +61,10 @@ map was missing `Rules/`, `Models/`, `Extensions/`, `SymbolKind`, `OutlineNode`,
   instants and durations and leaves a date plain. A date is a scalar of its own type in the specification.
 - A capitalised name an AnTT signature declares (`Triple : Type 0`) is a type, where Anthropic's own grammar calls it a
   function; each of several names in one signature (`lo mid hi : Tri`) is declared, where that grammar marks the first.
+- Blood runs on a rule table, though it has an official tree-sitter grammar: that is 4.0 MB compiled, and a grammar is not
+  added for colour. The grammar is the reference the table was checked against (31 Dec 2026, below).
+- Blood's namespaces are plain (`std.sys` in `std.sys.Clock`), a `$name` is a variable in a string and in a `quote`, and the
+  names in a pattern's braces (`TooBig { n }`) are plain. The official query colours these otherwise, on purpose or by chance.
 - Rattle runs on a rule table, not a tree-sitter grammar. The two community grammars were not evaluated.
 - `ResolvingQueryCursor` / `next()` deprecation warnings (3 sites): SwiftTreeSitter asks for `ResolvingQueryMatchSequence`. Deliberately left — the migration touches the hot query loop and wants its own measured change.
 - `TreeSitterHighlighter.loadedCount` had no caller — removed 13 Oct 2026.
@@ -160,6 +164,20 @@ map was missing `Rules/`, `Models/`, `Extensions/`, `SymbolKind`, `OutlineNode`,
   20,000-deep braces, lines of 300,000 characters): one hang found and fixed, AnTT's `from` reading to the line's end
   (now 0.45 s, `testALongLineOfImportsPaintsAtOnce`). 75 mutants, one per rule: 71 caught, the other four paint the same
   (the plain-identifier rule twice; AnTT's numerals and bytes inside a contract, which Rust's rules already paint).
+- 31 Dec 2026 — Blood: `BloodRules` and a regex outline, from the word lists of its official grammar and its language
+  reference (v0.0.28, anomalyco/blood at 5399058). Most of its keywords are keywords only where their construct starts.
+  A regex outline can now say its declarations may have no body (`bodiless`), so `type Port = u16` does not take the
+  braces of the declaration after it. Checked against:
+  - The official tree-sitter grammar, built and painted through this library, over 155 real files (2.4 million
+    characters): 98.8% the same. The largest groups of the rest are the choices listed above. In a `"""` string the table
+    does more: the grammar reads one as a single token, so the holes in it stay string-coloured there.
+  - It found three faults, each now a test: the `b"` that ends `"a${x}b"` read as the start of a byte string, which
+    coloured the code after it as text; a `}` in a string's own text hiding where its last hole ends; contract words
+    (`needs`, `fails`) coloured where they are names.
+  Time at 300 KB, on a busy Mac: the showcase 0.68 s and real code 0.31 s, down from 1.78 s for the first version (Kotlin
+  0.73 s, Rust 0.56 s, CUE 0.22 s in the same run). Unfinished and hostile input, 28 files of up to 260 KB: two that never
+  finished, an unclosed `r#"` repeated and a long dotted chain, both fixed (`testUnclosedTextIsPaintedOnce`). 11 mutants,
+  all caught.
 - **28 Dec 2026, hostile nesting.** Two faults, found by the app's corrupt-input run and reproduced here before the fix:
   - 255 or more nested Markdown blocks ended the process (the scanner wrote past tree-sitter's state buffer). Fixed in the
     vendored scanner (`Grammars/VERSIONS.md`); seven openers at 253, 254, 255 and 2,000 deep, and eight kinds of block

@@ -57,6 +57,8 @@ languages' fences; Zig, Python, Cairo, Prisma, Q#, Gleam and CUE correctly carry
 - 20 Dec 2026 — `Language(fenceTag:)` reads the other names people write (`golang`, `shell`, `docker`, `c#`, `objc`, `python3`…), Pandoc's `{.php}`, and cuts what a site adds (`rust,no_run`, `js:app.js`); `Language.fenceName(_:)` is that word. Mutant killed: no aliases.
 - 22 Dec 2026 — SOML (`.soml`), Rattle (`.rt`) and AnTT (`.antt`) added, with their comment forms, symbols and fence
   names (`RattleAndSOMLDetectionTests`).
+- 31 Dec 2026 — Blood (`.blood`) added, with its line comment, symbol and fence name; it has no block comment
+  (`BloodDetectionTests`).
 - 22 Dec 2026 — Processing sketches (`.pde`) detect as Java and Arduino sketches (`.ino`) as C++ (`SketchDetectionTests`).
   A sample of each was painted through `HighlightRoles`: functions, types, strings, numbers and comments all coloured with
   no class around the code. Known gap: in Processing's `#FF8800` the digits are coloured and the `#` is not.

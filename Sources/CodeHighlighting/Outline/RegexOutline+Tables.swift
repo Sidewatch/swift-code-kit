@@ -213,6 +213,22 @@ extension RegexOutline {
                 r(#"^[ \t]*macro_rules![ \t]*([A-Za-z_]\w*)"#, .function),
             ], scoping: .braces, lineComment: "//", blockComments: true,
             clauseWords: ["requires", "ensures", "always", "canceled", "panics_only_if", "spec", "total_if", "ghost"])
+        // Blood: a function belonging to a type by its whole name (`Line.total`), an `impl` by what it implements. A
+        // declaration needs no body and no `;` (`type Port = u16`), and `needs`, `fails`, `from` and `ensures` hold braces.
+        let bloodLead = #"^[ \t]*(?:@[\w.]+(?:\([^()\n]*\))?[ \t]+)*(?:(?:pub|priv|linear|shareable|extern)[ \t]+)*"#
+        let bloodName = #"[ \t]+((?:r#)?[A-Za-z_]\w*(?:\.(?:r#)?[A-Za-z_]\w*)*)"#
+        t[.blood] = Table(
+            rules: [
+                r(bloodLead + "namespace" + bloodName, .module),
+                r(bloodLead + "struct" + bloodName, .structure),
+                r(bloodLead + "enum" + bloodName, .enumeration),
+                r(bloodLead + "(?:trait|service)" + bloodName, .interface),
+                r(bloodLead + "(?:layer|bundle|type)" + bloodName, .type),
+                r(bloodLead + #"impl(?:<[^{\n]*?>)?[ \t]+([^{\n;]*?)[ \t]*(?:[{;]|$)"#, .type),
+                r(bloodLead + "const" + bloodName, .constant),
+                r(bloodLead + "fn" + bloodName, .function),
+                r(bloodLead + #"(?:test|prop)[ \t]+"((?:[^"\\\n]|\\.)*)""#, .function),
+            ], scoping: .braces, lineComment: "//", clauseWords: ["needs", "fails", "from", "ensures"], bodiless: true)
         let ml = Table(
             rules: [
                 r(#"^[ \t]*module[ \t]+(?:type[ \t]+|rec[ \t]+)?([A-Z][\w']*)"#, .module),

@@ -51,6 +51,8 @@ public enum Language: String, CaseIterable, Sendable {
     case bicep
     /// Blade (Laravel).
     case blade
+    /// Blood (blood-lang.org): compiled, with ownership checks, declared failures and services as effects.
+    case blood
     /// C.
     case c
     /// Caddyfile.
