@@ -174,8 +174,8 @@ map was missing `Rules/`, `Models/`, `Extensions/`, `SymbolKind`, `OutlineNode`,
   - It found three faults, each now a test: the `b"` that ends `"a${x}b"` read as the start of a byte string, which
     coloured the code after it as text; a `}` in a string's own text hiding where its last hole ends; contract words
     (`needs`, `fails`) coloured where they are names.
-  Time at 300 KB, on a busy Mac: the showcase 0.68 s and real code 0.31 s, down from 1.78 s for the first version (Kotlin
-  0.73 s, Rust 0.56 s, CUE 0.22 s in the same run). Unfinished and hostile input, 28 files of up to 260 KB: two that never
+  Time at 300 KB, on a busy Mac: the showcase 0.50 s and real code 0.24 s, down from 1.78 s for the first version (Kotlin
+  1.00 s, Rust 0.59 s, CUE 0.19 s in the same run). Unfinished and hostile input, 28 files of up to 260 KB: two that never
   finished, an unclosed `r#"` repeated and a long dotted chain, both fixed (`testUnclosedTextIsPaintedOnce`). 11 mutants,
   all caught.
 - **28 Dec 2026, hostile nesting.** Two faults, found by the app's corrupt-input run and reproduced here before the fix:
