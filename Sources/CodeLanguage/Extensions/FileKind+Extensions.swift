@@ -34,6 +34,14 @@ public extension FileKind {
         self = kind
     }
 
+    /// Whether a preview can list the archive named `filename`. A `.gz`, `.bz2` or `.xz` is one only as
+    /// a compressed tar (`site.tar.gz`): alone it is a single packed file, with nothing to list.
+    static func isListableArchive(filename: String) -> Bool {
+        let name = filename.lowercased() as NSString
+        if archiveExtensions.contains(name.pathExtension) { return true }
+        return ["gz", "bz2", "xz"].contains(name.pathExtension) && (name.deletingPathExtension as NSString).pathExtension == "tar"
+    }
+
     /// The SF Symbol for a file of this kind with the lower-cased extension `ext`: SVG, the one
     /// image that is also markup, has its own.
     func symbolName(forExtension ext: String) -> String {
@@ -56,7 +64,9 @@ public extension FileKind {
     private static let audioExtensions: Set<String> = ["mp3", "wav", "m4a", "aac", "flac", "aiff", "aif", "ogg", "opus", "caf"]
     private static let videoExtensions: Set<String> = ["mp4", "mov", "m4v", "webm"]
     private static let fontExtensions: Set<String> = ["ttf", "otf", "woff", "woff2"]
-    private static let archiveExtensions: Set<String> = ["zip", "jar", "war", "ear", "ipa", "vsix", "whl", "nupkg", "crx", "xpi", "tar"]
+    private static let archiveExtensions: Set<String> = [
+        "zip", "jar", "war", "ear", "ipa", "vsix", "whl", "nupkg", "crx", "xpi", "tar", "tgz", "tbz", "tbz2", "txz", "rar", "7z",
+    ]
     private static let databaseExtensions: Set<String> = ["sqlite", "sqlite3", "db", "db3"]
     private static let pdfExtensions: Set<String> = ["pdf"]
     private static let modelExtensions: Set<String> = [

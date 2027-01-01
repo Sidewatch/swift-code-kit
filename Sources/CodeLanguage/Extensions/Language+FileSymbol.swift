@@ -44,7 +44,7 @@ public extension Language {
         if let kind = FileKind(extension: ext) { return kind }
         switch ext {
         case "avi", "mkv": return .video
-        case "gz", "tgz", "bz2", "xz", "7z", "rar": return .archive
+        case "gz", "bz2", "xz": return .archive
         default: return nil
         }
     }

@@ -58,8 +58,17 @@ final class FileKindTests: XCTestCase {
     func testFormatsNoPreviewOpensKeepTheirKindsGlyphOnly() {
         XCTAssertNil(FileKind(extension: "mkv"))
         XCTAssertEqual(Language.symbolName(forExtension: "mkv"), "film")
-        XCTAssertNil(FileKind(extension: "rar"))
-        XCTAssertEqual(Language.symbolName(forExtension: "rar"), "archivebox")
+        XCTAssertNil(FileKind(extension: "gz"))
+        XCTAssertEqual(Language.symbolName(forExtension: "gz"), "archivebox")
+    }
+
+    func testACompressedFileIsAListableArchiveOnlyAsATar() {
+        for name in ["a.zip", "site.tar.gz", "Site.TAR.GZ", "a.tar.bz2", "a.tar.xz", "a.tgz", "a.tbz", "a.txz", "a.rar", "a.7z", "a.tar"] {
+            XCTAssertTrue(FileKind.isListableArchive(filename: name), name)
+        }
+        for name in ["dump.sql.gz", "log.gz", "a.bz2", "a.xz", "tar.gz", "a.tar.zst", "a.tar.txt", "gz"] {
+            XCTAssertFalse(FileKind.isListableArchive(filename: name), name)
+        }
     }
 }
 
